@@ -1,0 +1,167 @@
+rvfft_radix2
+
+RISC-V optimized implementation of the Radix-2 FFT.
+
+  ------------------------------------------
+  PC and RISC-V Cross Compiler Build Setup
+  ------------------------------------------
+
+A. PC / Native Build
+
+Ubuntu
+
+make PLATFORM=PC uclean all_exes
+
+Windows Command Prompt
+
+make PLATFORM=PC pclean all_exes
+
+B. RISC-V Build
+
+make PLATFORM=RV32G pclean all_exes 
+make PLATFORM=RV32I pclean all_exes
+make PLATFORM=RV64G pclean all_exes 
+make PLATFORM=RV64I pclean all_exes
+
+
+Run using QEMU (Ubuntu)
+
+qemu-riscv32 exes/RV32G/vt2f_stest.out
+qemu-riscv32 exes/RV32I/vt2f_stest.out
+qemu-riscv64 exes/RV64G/vt2f_stest.out 
+qemu-riscv64 exes/RV64I/vt2f_stest.out 
+
+
+  ---------------------------------------------------------
+  Espressif RISC-V Hardware Performance Measurement Setup
+  ---------------------------------------------------------
+
+1.  Start Espressif-IDE (Eclipse-based IDE).
+
+2.  Choose a fresh folder as the workspace directory.
+
+Example: E:
+
+3.  Create a new project:
+
+File → New → Espressif IDF Project
+
+Provide a project name (for example: fft_bench).
+
+4.  Select the target CPU (for example: H2).
+
+  -------------------------------------------
+  Copy the following files into the project
+  -------------------------------------------
+
+source/va/vt2f_fft_cmn.c source/va/vt2f_fft_va_f32.c
+source/va/vt2f_fft_va_f64.c source/va/vt2f_fft_va_q31.c
+source/va/vt2f_fft_va_q31s.c source/vt2f_helper.c
+
+source/rv/vt2f_e_rv_bench.c source/rv/vt2f_e_rv_pc.S
+source/rv/vt2f_fft_rv_fx_asm.S source/rv/vt2f_fft_rv_fx_w.c
+
+test/vt2f_stest.c
+
+include/vcfg.h include/vfft.h
+
+  -----------------------------------------------
+  Place the files in the project main directory
+  -----------------------------------------------
+
+Example location:
+
+D:_bench
+
+Select the main folder and refresh the project so that all copied files
+appear in the project.
+
+  -----------------------
+  Modify CMakeLists.txt
+  -----------------------
+
+Replace:
+
+SRCS main.c
+
+with:
+
+SRCS main.c vt2f_fft_va_f32.c vt2f_fft_va_f64.c vt2f_fft_va_q31.c
+vt2f_fft_va_q31s.c vt2f_helper.c vt2f_e_rv_bench.c vt2f_e_rv_pc.S
+vt2f_fft_rv_fx_asm.S vt2f_fft_rv_fx_w.c vt2f_stest.c
+
+Note: vt2f_fft_cmn.c is not added to SRCS because it is included from
+other source files.
+
+  ----------------------------
+  Update Include Directories
+  ----------------------------
+
+Replace:
+
+INCLUDE_DIRS
+
+with:
+
+INCLUDE_DIRS D:/Work/Temp/Bench/fft_bench/main
+
+This directory contains the required header files.
+
+  ----------------------------
+  Enable ESPRESSIF MCU Macro
+  ----------------------------
+
+Open vcfg.h and enable the macro:
+
+#define ESPRESSIF_MCU
+
+  ---------------
+  Modify main.c
+  ---------------
+
+Replace the default function:
+
+void app_main(void) { while (true) { printf(“Hello from app_main!”);
+sleep(1); } }
+
+with:
+
+int vmain();
+
+void app_main(void) { vmain();
+
+    while (true) {
+        printf("Hello from app_main!\n");
+        sleep(1);
+    }
+
+}
+
+  ---------------
+  Build and Run
+  ---------------
+
+Press Ctrl + B to build the project.
+
+Click the Run button to execute the program.
+
+When prompted, select the appropriate serial port.
+
+  ---------------
+  Open Terminal
+  ---------------
+
+Press:
+
+Ctrl + Alt + Shift + T
+
+or open the terminal from the IDE menu.
+
+  -----------------------
+  Compiler Optimization
+  -----------------------
+
+After confirming that the program runs correctly, update the SDK
+configuration and set the C compiler optimization level to:
+
+-O2
